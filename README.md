@@ -152,6 +152,7 @@ dept_acc=1.0  exam_recall=1.0  completeness=1.0  avg_steps=6.5  avg_ms=11.3  (n=
 ## 7. 数据与合规
 
 - `data/samples/` 下全部是**自拟合成样本**，不含真实患者数据，不作为临床依据。
+- 数据处理流程、评测标签定义与演示截图口径见 [docs/solution/数据与标签说明.md](docs/solution/数据与标签说明.md)。
 - 资产卡带 `sensitivity` 字段（`public` / `synthetic`），为后续接真实数据留了分级位。
 - 每条结论都附证据锚点，缺证据时宁可标注缺口，也不给无出处的断言。
 
