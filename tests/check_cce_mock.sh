@@ -4,7 +4,13 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 python_bin="${PYTHON_BIN:-$(command -v python3)}"
-sandbox="$(mktemp -d)"
+temp_root="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+sandbox="$(mktemp -d "$temp_root/medpal-cce.XXXXXXXX")"
+sandbox="$(cd "$sandbox" && pwd -P)"
+case "$sandbox" in
+  "$temp_root"/medpal-cce.*) ;;
+  *) printf '%s\n' 'Unexpected temporary directory' >&2; exit 1 ;;
+esac
 trap 'rm -rf -- "$sandbox"' EXIT
 mock="$sandbox/bin"
 mkdir -p "$mock"
@@ -48,8 +54,10 @@ run_case() {
     grep -q 'CCE READY' "$sandbox_case/run.log"
     [[ "${#summaries[@]}" == 1 ]]
   else
-    ! grep -q 'CCE READY' "$sandbox_case/run.log"
-    [[ "${#summaries[@]}" == 0 ]]
+    if grep -q 'CCE READY' "$sandbox_case/run.log" || [[ "${#summaries[@]}" != 0 ]]; then
+      printf 'FAIL %s: failed request recorded as ready\n' "$name" >&2
+      return 1
+    fi
   fi
   printf 'PASS %s\n' "$name"
 }
