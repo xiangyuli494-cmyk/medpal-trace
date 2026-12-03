@@ -80,7 +80,7 @@ class Lexicon:
             g = grams(term)
             score = 2 * len(ask & g) / (len(ask) + len(g))
             scored.append((score, term))
-        scored.sort(reverse=True)
+        scored.sort(key=lambda x: (-x[0], x[1]))
         head = [term for score, term in scored if score >= top]
         if not head:
             # 一个标签都够不上阈值时，只接受「沾了点边」的最高分（>=0.15），
@@ -91,7 +91,8 @@ class Lexicon:
         linked = set().union(*[grams(t) for t in head])
         near = [term for score, term in scored
                 if term not in head and grams(term) & linked and score >= 0.15][:2]
-        return [self.normalize(t) for t in head + near]
+        # 多个标签 normalize 后可能重合（如「反酸」「烧心」），去重后再当种子。
+        return list(dict.fromkeys(self.normalize(t) for t in head + near))
 
     def category(self, name: str) -> str:
         return self.categories.get(name, "unknown")
