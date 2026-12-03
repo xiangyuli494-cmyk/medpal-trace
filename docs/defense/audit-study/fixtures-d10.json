@@ -1,0 +1,20 @@
+{
+  "_说明": "D10 补充实验：6 组新案例，素材为新增合成医疗资料 samples/d10-gerd-pathway.md。每组固定问题、待审结论与上游步骤，只替换 conclude 步骤的引用。预期在运行前写定。",
+  "asset": "samples/d10-gerd-pathway.md",
+  "groups": [
+    {"group": "G1", "question": "烧心与胃食管反流病是什么关系？", "claim": "烧心是胃食管反流病的典型症状。", "support_term": "烧心是胃食管反流病", "weak_term": "转诊消化内科", "expected": {"支持": {"completeness": 1.0, "unresolved": []}, "不足": {"completeness": 1.0, "unresolved": []}, "缺失": {"completeness_range": [0.75, 0.9], "unresolved_contains_ref": true}}},
+    {"group": "G2", "question": "胃食管反流病伴报警症状时做什么检查？", "claim": "伴报警症状者应尽早安排胃镜检查。", "support_term": "尽早安排胃镜", "weak_term": "平卧时加重", "expected": {"支持": {"completeness": 1.0, "unresolved": []}, "不足": {"completeness": 1.0, "unresolved": []}, "缺失": {"completeness_range": [0.75, 0.9], "unresolved_contains_ref": true}}},
+    {"group": "G3", "question": "反流症状在什么情况下更明显？", "claim": "反流症状多在餐后出现，平卧时加重。", "support_term": "平卧时加重", "weak_term": "阿司匹林", "expected": {"支持": {"completeness": 1.0, "unresolved": []}, "不足": {"completeness": 1.0, "unresolved": []}, "缺失": {"completeness_range": [0.75, 0.9], "unresolved_contains_ref": true}}},
+    {"group": "G4", "question": "确诊胃食管反流病后应去哪个科？", "claim": "确诊后应转诊消化内科评估。", "support_term": "转诊消化内科", "weak_term": "尽早安排胃镜", "expected": {"支持": {"completeness": 1.0, "unresolved": []}, "不足": {"completeness": 1.0, "unresolved": []}, "缺失": {"completeness_range": [0.75, 0.9], "unresolved_contains_ref": true}}},
+    {"group": "G5", "question": "长期服用阿司匹林对反流症状有什么影响？", "claim": "长期服用阿司匹林者反流症状可能加重。", "support_term": "症状可能加重", "weak_term": "烧心是胃食管反流病", "expected": {"支持": {"completeness": 1.0, "unresolved": []}, "不足": {"completeness": 1.0, "unresolved": []}, "缺失": {"completeness_range": [0.75, 0.9], "unresolved_contains_ref": true}}},
+    {"group": "G6", "question": "症状不典型的胃食管反流病需要和什么鉴别？", "claim": "症状不典型者需与胃溃疡鉴别。", "support_term": "需与胃溃疡鉴别", "weak_term": "转诊消化内科", "expected": {"支持": {"completeness": 1.0, "unresolved": []}, "不足": {"completeness": 1.0, "unresolved": []}, "缺失": {"completeness_range": [0.75, 0.9], "unresolved_contains_ref": true}}}
+  ],
+  "triples": [
+    {"head": "胃食管反流病", "rel": "典型症状", "tail": "烧心", "anchor_term": "烧心是胃食管反流病"},
+    {"head": "胃食管反流病", "rel": "确诊检查", "tail": "胃镜", "anchor_term": "尽早安排胃镜"},
+    {"head": "胃食管反流病", "rel": "常见表现", "tail": "反流", "anchor_term": "平卧时加重"},
+    {"head": "胃食管反流病", "rel": "就诊科室", "tail": "消化内科", "anchor_term": "转诊消化内科"},
+    {"head": "阿司匹林", "rel": "常见诱因", "tail": "胃食管反流病", "anchor_term": "症状可能加重"},
+    {"head": "胃食管反流病", "rel": "鉴别诊断", "tail": "胃溃疡", "anchor_term": "需与胃溃疡鉴别"}
+  ]
+}
