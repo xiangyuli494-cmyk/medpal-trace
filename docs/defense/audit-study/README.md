@@ -16,7 +16,7 @@
 
 ## 复跑与验收
 
-在安装项目依赖后，从仓库根目录运行。使用尚不存在的输出目录，生成结果会写到该目录。每次运行使用临时 SQLite 库。
+在安装项目依赖后，从仓库根目录运行。使用尚不存在的输出目录，生成结果会写到该目录。每次运行将 SQLite 库、本体快照和内部报告写入临时目录。
 
 ~~~bash
 python docs/defense/audit-study/run.py --output output/audit-study-local
