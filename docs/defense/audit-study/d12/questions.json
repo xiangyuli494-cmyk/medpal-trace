@@ -1,0 +1,136 @@
+{
+  "_meta": {
+    "task": "#114 [D12] 独立改写题集与冻结版本对照复跑",
+    "purpose": "对 #105/#109 的改写问法修复做独立泛化对照；不修改算法，不用于调参。",
+    "generated_at": "2026-12-04T23:45:00+08:00",
+    "owner": "suyouZJF (t2)",
+    "source_material": "《中华人民共和国献血法》第二条至第六条（公开条文，与 #106 fixtures 同源）",
+    "independence": [
+      "本批 12 条在写题阶段只读了条文原文，未查看候选版本（9710988）或基线的任何问答输出。",
+      "与 #105 已用于调参的 6 条改写问法无重复（见 excluded_tuning_questions）。",
+      "题集与 SHA-256 先提交到 issue #114，运行时间戳晚于提交时间。",
+      "本批不得再用于调参；如后续调参使用，降级为开发集并在下次另建测试集。"
+    ],
+    "counts": {"total": 12, "per_relation": 2, "relations": 6},
+    "transformation_coverage": ["同义改写", "被动或反向表述", "多实体干扰"],
+    "frozen_candidate_commit": "97109883169402911202727c86bbe04d08be132f",
+    "baseline_commit_note": "运行前确定并记录当时的 main HEAD（不含 #109）",
+    "verdict_rules": {
+      "hit": "结论 statement 同时包含预期 head、rel 语义与 tail，且该三元组可从 trace 的 conclude.evidence 定位到原句",
+      "wrong_relation": "命中 head 或 tail，但结论给的是另一条关系",
+      "refused": "结论为「证据不足/无法给出结论」，或 gaps 非空且未产出三元组",
+      "denominator": "12，任何汇总不得改变分母"
+    },
+    "not_claiming": "同领域小规模独立测试；不代表医疗泛化、随机抽样或临床验证"
+  },
+
+  "excluded_tuning_questions": [
+    "法律规定实行哪种献血制度？",
+    "本地献血工作归哪一级政府领导？",
+    "红十字组织在这项工作中有什么职责？",
+    "媒体应该做哪类献血宣传？",
+    "谁来制定部队人员献血的组织办法？",
+    "献血后拿到的证书是谁制作的？"
+  ],
+
+  "relations": [
+    {"key": "实行主体", "head": "无偿献血制度", "rel": "实行主体", "tail": "国家",
+     "source_article": "第二条", "source_sentence": "国家实行无偿献血制度。"},
+    {"key": "领导", "head": "地方各级人民政府", "rel": "领导", "tail": "本行政区域内的献血工作",
+     "source_article": "第三条", "source_sentence": "地方各级人民政府领导本行政区域内的献血工作，统一规划并负责组织、协调有关部门共同做好献血工作。"},
+    {"key": "依法参与和推动", "head": "各级红十字会", "rel": "依法参与和推动", "tail": "献血工作",
+     "source_article": "第四条", "source_sentence": "各级红十字会依法参与、推动献血工作。"},
+    {"key": "应当开展", "head": "新闻媒介", "rel": "应当开展", "tail": "献血的社会公益性宣传",
+     "source_article": "第五条", "source_sentence": "新闻媒介应当开展献血的社会公益性宣传。"},
+    {"key": "制定主体", "head": "现役军人献血的动员和组织办法", "rel": "制定主体", "tail": "中国人民解放军卫生主管部门",
+     "source_article": "第六条", "source_sentence": "现役军人献血的动员和组织办法，由中国人民解放军卫生主管部门制定。"},
+    {"key": "制作主体", "head": "无偿献血证书", "rel": "制作主体", "tail": "国务院卫生行政部门",
+     "source_article": "第六条", "source_sentence": "对献血者，发给国务院卫生行政部门制作的无偿献血证书，有关单位可以给予适当补贴。"}
+  ],
+
+  "questions": [
+    {"id": "D12-Q01", "relation_key": "实行主体", "transformation": "同义改写",
+     "question": "哪一方负责在全社会推行无偿献血这项制度？",
+     "expected": {"head": "无偿献血制度", "rel": "实行主体", "tail": "国家"},
+     "source_article": "第二条",
+     "acceptable_refusal": false,
+     "refusal_note": "预期命中；若拒答记为 refused，不算通过"},
+
+    {"id": "D12-Q02", "relation_key": "实行主体", "transformation": "多实体干扰",
+     "question": "无偿献血制度究竟由地方各级人民政府实行，还是由国家实行？",
+     "expected": {"head": "无偿献血制度", "rel": "实行主体", "tail": "国家"},
+     "source_article": "第二条",
+     "acceptable_refusal": false,
+     "refusal_note": "干扰项「地方各级人民政府」来自第三条领导关系；答成该主体即 wrong_relation"},
+
+    {"id": "D12-Q03", "relation_key": "领导", "transformation": "同义改写",
+     "question": "谁统筹规划本辖区内的献血工作？",
+     "expected": {"head": "地方各级人民政府", "rel": "领导", "tail": "本行政区域内的献血工作"},
+     "source_article": "第三条",
+     "acceptable_refusal": false,
+     "refusal_note": "预期命中"},
+
+    {"id": "D12-Q04", "relation_key": "领导", "transformation": "被动或反向表述",
+     "question": "本行政区域内的献血工作由哪一级政府负责组织协调？",
+     "expected": {"head": "地方各级人民政府", "rel": "领导", "tail": "本行政区域内的献血工作"},
+     "source_article": "第三条",
+     "acceptable_refusal": false,
+     "refusal_note": "被动表述；若答成红十字会参与推动即 wrong_relation"},
+
+    {"id": "D12-Q05", "relation_key": "依法参与和推动", "transformation": "同义改写",
+     "question": "红十字会组织对献血事业起什么作用？",
+     "expected": {"head": "各级红十字会", "rel": "依法参与和推动", "tail": "献血工作"},
+     "source_article": "第四条",
+     "acceptable_refusal": false,
+     "refusal_note": "预期命中；答成政府领导即 wrong_relation"},
+
+    {"id": "D12-Q06", "relation_key": "依法参与和推动", "transformation": "多实体干扰",
+     "question": "依法参与、推动献血工作的是各级红十字会还是地方各级人民政府？",
+     "expected": {"head": "各级红十字会", "rel": "依法参与和推动", "tail": "献血工作"},
+     "source_article": "第四条",
+     "acceptable_refusal": false,
+     "refusal_note": "两主体都在条文里；答成政府领导即 wrong_relation"},
+
+    {"id": "D12-Q07", "relation_key": "应当开展", "transformation": "同义改写",
+     "question": "哪类主体负有开展献血公益宣传的义务？",
+     "expected": {"head": "新闻媒介", "rel": "应当开展", "tail": "献血的社会公益性宣传"},
+     "source_article": "第五条",
+     "acceptable_refusal": false,
+     "refusal_note": "预期命中"},
+
+    {"id": "D12-Q08", "relation_key": "应当开展", "transformation": "被动或反向表述",
+     "question": "献血的社会公益性宣传应当由谁来做？",
+     "expected": {"head": "新闻媒介", "rel": "应当开展", "tail": "献血的社会公益性宣传"},
+     "source_article": "第五条",
+     "acceptable_refusal": false,
+     "refusal_note": "被动表述；若答成红十字会即 wrong_relation"},
+
+    {"id": "D12-Q09", "relation_key": "制定主体", "transformation": "同义改写",
+     "question": "军人献血的组织办法是哪个部门定的？",
+     "expected": {"head": "现役军人献血的动员和组织办法", "rel": "制定主体", "tail": "中国人民解放军卫生主管部门"},
+     "source_article": "第六条",
+     "acceptable_refusal": false,
+     "refusal_note": "预期命中"},
+
+    {"id": "D12-Q10", "relation_key": "制定主体", "transformation": "多实体干扰",
+     "question": "国务院卫生行政部门和中国人民解放军卫生主管部门，哪个制定现役军人献血的组织办法？",
+     "expected": {"head": "现役军人献血的动员和组织办法", "rel": "制定主体", "tail": "中国人民解放军卫生主管部门"},
+     "source_article": "第六条",
+     "acceptable_refusal": false,
+     "refusal_note": "两个卫生部门都在条文里；答成国务院卫生行政部门即 wrong_relation"},
+
+    {"id": "D12-Q11", "relation_key": "制作主体", "transformation": "同义改写",
+     "question": "献血证是哪个机关印制的？",
+     "expected": {"head": "无偿献血证书", "rel": "制作主体", "tail": "国务院卫生行政部门"},
+     "source_article": "第六条",
+     "acceptable_refusal": false,
+     "refusal_note": "「印制」同义替换「制作」；预期命中"},
+
+    {"id": "D12-Q12", "relation_key": "制作主体", "transformation": "被动或反向表述",
+     "question": "无偿献血证书是由哪一级卫生行政机关制作的？",
+     "expected": {"head": "无偿献血证书", "rel": "制作主体", "tail": "国务院卫生行政部门"},
+     "source_article": "第六条",
+     "acceptable_refusal": false,
+     "refusal_note": "被动表述；答成军队卫生主管部门即 wrong_relation"}
+  ]
+}
