@@ -58,16 +58,21 @@ fi
 cat "$OUT/health.json"
 echo
 
-# 校验返回体 ok=true
-if command -v python3 >/dev/null 2>&1; then
-  python3 - "$OUT/health.json" <<'PY' || exit 1
+# 验收要求布尔 ok=true，且存储后端为 gaussdb
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "FAIL: python3 不在 PATH，无法校验健康响应" >&2
+  exit 1
+fi
+python3 - "$OUT/health.json" <<'PY' || exit 1
 import json, sys
-d = json.load(open(sys.argv[1]))
-assert d.get("ok") is True, d
-assert d.get("storage") == "gaussdb", f"后端不是 gaussdb：{d.get('storage')}（pod 可能回落 sqlite）"
+with open(sys.argv[1], encoding="utf-8") as response:
+    d = json.load(response)
+if not isinstance(d, dict) or d.get("ok") is not True:
+    sys.exit("FAIL: /health 的 ok 必须为布尔 true")
+if d.get("storage") != "gaussdb":
+    sys.exit("FAIL: /health 的 storage 必须为 gaussdb")
 print("   [OK] /health ok=true, storage=gaussdb")
 PY
-fi
 
 {
   echo "# B10 验收记录 $TS"
