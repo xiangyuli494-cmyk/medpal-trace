@@ -4,12 +4,17 @@
 #   --restrict   只有队长能 push（公开仓 / Team 计划可用；免费私仓会返回 422）
 #   --codeowner  要求 CODEOWNERS 里的人 approve。账号已填真名（xiangyuli494-cmyk / suyouZJF / zincumyu），
 #                但首行 * 的 owner 是队长本人，开了会让队长的 PR 自锁 —— 默认不要开。
+#   环境变量 PR_DISMISS_STALE / PR_LAST_PUSH: 默认 true（与 docs/06 §5 表一致）。
+#                设 0 则关闭「新提交作废旧 approve」/「要求最新一次推送被审批」，
+#                与 issue #76 实际生效的 main 设置对齐；两个开关独立，默认不动老行为。
 # token 来源：$GITHUB_TOKEN → gh auth token → git credential（GCM 缓存），三者取到即可，无需装 gh。
 set -euo pipefail
 
 REPO=""
 FLAG_RESTRICT=0
 FLAG_CODEOWNER=0
+DISMISS_STALE="${PR_DISMISS_STALE:-1}"
+LAST_PUSH="${PR_LAST_PUSH:-1}"
 for a in "${@:-}"; do
   case "$a" in
     --restrict)  FLAG_RESTRICT=1 ;;
@@ -36,7 +41,7 @@ API="https://api.github.com/repos/$OWNER/$NAME"
 
 echo "仓库 $REPO | 队长 $CAPTAIN | 限制推送 $([ $FLAG_RESTRICT = 1 ] && echo 是 || echo 否) | code owner 审批 $([ $FLAG_CODEOWNER = 1 ] && echo 是 || echo 否)"
 
-BODY="$(RESTRICT="$FLAG_RESTRICT" CODEOWNER="$FLAG_CODEOWNER" CAPTAIN="$CAPTAIN" python - <<'PY'
+BODY="$(RESTRICT="$FLAG_RESTRICT" CODEOWNER="$FLAG_CODEOWNER" CAPTAIN="$CAPTAIN"   DISMISS_STALE="$DISMISS_STALE" LAST_PUSH="$LAST_PUSH" python - <<'PY'
 import json, os
 d = {
     "required_status_checks": {
@@ -45,9 +50,9 @@ d = {
     },
     "enforce_admins": True,
     "required_pull_request_reviews": {
-        "dismiss_stale_reviews": True,
+        "dismiss_stale_reviews": os.environ.get("DISMISS_STALE", "1") != "0",
         "required_approving_review_count": 1,
-        "require_last_push_approval": True,
+        "require_last_push_approval": os.environ.get("LAST_PUSH", "1") != "0",
     },
     "required_conversation_resolution": True,
     "allow_force_pushes": False,
@@ -88,6 +93,7 @@ pr = d.get('required_pull_request_reviews') or {}
 checks = d.get('required_status_checks', {}).get('contexts', []) or []
 print('approve 数     :', pr.get('required_approving_review_count'))
 print('撤销旧 approve :', pr.get('dismiss_stale_reviews'))
+print('最新推送需审批 :', pr.get('require_last_push_approval'))
 print('code owner 审  :', pr.get('require_code_owner_reviews', False))
 print('必绿检查       :', ', '.join(checks))
 print('严格模式       :', d.get('required_status_checks', {}).get('strict'))
