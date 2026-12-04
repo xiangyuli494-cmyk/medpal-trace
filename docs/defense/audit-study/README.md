@@ -16,7 +16,7 @@
 
 ## 复跑与验收
 
-在安装项目依赖后，从仓库根目录运行。使用尚不存在的输出目录，生成结果会写到该目录。每次运行使用临时 SQLite 库。
+在安装项目依赖后，从仓库根目录运行。使用尚不存在的输出目录，生成结果会写到该目录。每次运行将 SQLite 库、本体快照和内部报告写入临时目录。
 
 ~~~bash
 python docs/defense/audit-study/run.py --output output/audit-study-local
@@ -25,3 +25,22 @@ python docs/defense/audit-study/run.py --output output/audit-study-local
 可用 `--source` 指向另一个源码 checkout，同一套样例即可比较两个版本。新试验会生成新的 trace ID。请按照结论、引用是否可解析、是否命中目标关系比较，记录前后结果。原有 60 题回归仍通过 `scripts/verify.sh` 检查。
 
 参赛材料和视频通过队内 GitHub Release 分发。当前答辩 PPT 共 20 页，实验方法与结果见第 10–13 页。现有证据覆盖离线工程验证，真人审核效果仍待测量。
+
+## D10 补充引用核验对照（6 组 × 3 条）
+
+基线之外另做 6 组新案例，素材是新增合成医疗资料 `samples/d10-gerd-pathway.md`（6 句，未被基线使用）。每组固定问题、待审结论与上游步骤，只替换结论步骤的 `evidence`：①结论对应原句 ②同一资产内可解析但不支持该结论的原句 ③同一资产内不存在的锚点。预期先写进 `fixtures-d10.json`，跑完逐条比对，不一致全部保留。
+
+| 条件 | 条数 | 记入 unresolved | 完整率 1.0 |
+| --- | --- | --- | --- |
+| 支持 | 6 | 0 | 6 |
+| 可打开但不足 | 6 | 0 | **6** |
+| 不存在地址 | 6 | **6** | 0 |
+
+**缺失地址 6/6 被检出；可打开但不足以支持结论的引用 6/6 仍得 1.000。** 缺失组完整率 0.889–0.900 = 1 − 1/9，只表示少一条可解析引用，不代表结论可追溯（`refusal` 仍为 false）。完整率衡量地址解析，语义支持需单独审核。
+
+- 逐例记录 [`d10/d10-cases.json`](d10/d10-cases.json)（18 条）、汇总 [`d10/d10-summary.md`](d10/d10-summary.md)、对照图 [`figures/d10-cases.png`](figures/d10-cases.png)
+- 复跑（SQLite 库、本体快照与内部报告都写临时目录）：
+
+~~~bash
+python docs/defense/audit-study/run_d10.py --output output/audit-study-d10
+~~~

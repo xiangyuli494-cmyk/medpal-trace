@@ -162,5 +162,6 @@ if __name__ == "__main__":
     options = cli.parse_args()
     options.output.mkdir(parents=True, exist_ok=False)
     with TemporaryDirectory() as tmp:
+        os.environ["MEDPAL_DATA_DIR"] = tmp
         os.environ["MEDPAL_REPORT_DIR"] = tmp
         run(options.source.resolve(), Path(tmp), options.output.resolve())
