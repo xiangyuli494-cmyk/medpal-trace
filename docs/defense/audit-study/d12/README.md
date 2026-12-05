@@ -1,77 +1,87 @@
-# D12 独立改写题集与冻结版本对照复跑
+# D12 独立改写题集与冻结版本对照复跑（v2 修订）
 
-> #114 · 候选 `9710988` · 基线 `46d12a9` · **本 PR 不直接合并**，等队长核对后统一引用。
+> #114 · 候选 `9710988` · 基线 `46d12a9` · **本 PR 不直接合并**
+> v2：按 t1 在 #115 的 review 更正时间记录与分关系表，并补「T-ID → 边 → 原句」引用链核查。
 
-## 方法
+## 1. 对 t1 四条意见的处理
 
-另写 12 条**未参与调参**的问法（《献血法》第二至六条，与基线 fixtures 同源），同一知识快照分别跑基线与候选，逐题保留原始结果。6 类关系 × 2 条，覆盖同义改写 6 / 多实体干扰 3 / 被动或反向 3。本地 SQLite + BM25 + 离线，未开通收费资源。
+| # | 意见 | 处理 |
+| --- | --- | --- |
+| 1 | 时间记录与发布顺序不符 | 按文件 mtime / GitHub API / git commit 时间重写（§2）；准确运行起止**未留存**，不补造 |
+| 2 | 分关系表算错 | 改为由 `results/*.jsonl` **自动汇总**；实际错 **2 行**（制定主体、制作主体），见 §4 |
+| 3 | 命中判定未落到引用支持 | 新增 `T-ID → head/rel/tail → asset/anchor → 原句` 链，`triple_match` 与 `citation_supports` 分开记录（§5） |
+| 4 | 「5 条同义改写全部拒答」措辞矛盾 | 改为「6 条同义改写中 **5 条拒答**（Q01/Q05/Q07/Q09/Q11）、**Q03 选错关系**」 |
 
-题集与 SHA-256 于 **2026-12-04 23:52 +08:00** 先提交到 #114，双版本运行晚于该时间。
+## 2. 真实时间线（不补造）
 
-## 独立性
+| 时刻 (UTC+8) | 事件 | 证据 |
+| --- | --- | --- |
+| 2026-12-04 23:38:52 | 题集文件最后写入 | 本地 mtime |
+| **23:39:20** | 题集评论发布（`7416193951`） | GitHub API `created_at=15:39:20Z` |
+| 23:39:45 | 复跑脚本最后写入 | 本地 mtime |
+| **23:39:56 / 23:40:04** | 基线 / 候选首次运行产物 | 本地 mtime |
+| 23:40:55 | 本分支提交 `e9db589` | git author date |
+| **23:41:46** | 结果评论（`7416255566`） | GitHub API `created_at=15:41:46Z` |
+| 2026-12-05 15:10:48–15:10:50 | v2 复跑（补引用链，两版各跑一次） | 脚本输出 `started_at`/`finished_at`，见 `results/*.jsonl` 同目录 summary |
 
-| 项 | 内容 |
-| --- | --- |
-| 写题时看过模型输出？ | **没有**，只读条文原文 |
-| 与已调参 6 条 | 逐字比对**零重复**（`questions.json` 的 `excluded_tuning_questions`） |
-| 冻结 | 提交 issue 后冻结；此后若用于调参，本批降级为开发集 |
-| 不宣称 | 同领域小规模独立测试；不代表医疗泛化、随机抽样或临床验证 |
+> 旧评论「题集 23:52、运行 23:57」**与上述不符，是我的记录错误**，以本表为准。当时脚本未打印起止时间戳，**准确运行时刻未留存**，只能由文件 mtime 与评论先后约束；v2 脚本已改为输出 `started_at/finished_at`。
+> 顺序能证明「题集先于运行发布」；**不能证明写题时没看过输出**。作者自述：写这 12 题时只读条文原文、未把任何版本跑在这 12 题上；但此前作为 #109 审查者看过 6 道调参题的输出，可能影响选题倾向。
 
-## 结果（分母固定 12）
+> 12 题 = 6 类关系 × 2（同义改写 6 / 多实体干扰 3 / 被动或反向 3），素材《献血法》第二至六条，与 #105 调参 6 条逐字零重复；本地 SQLite + BM25 + 离线。`triple_only = 0` 表示没有「字符串命中但引用不支持」的样本，口径见 §5。
 
-| 版本 | commit | hit | wrong_relation | refused |
-| --- | --- | --- | --- | --- |
-| 基线 | `46d12a9` | 5 | 2 | 5 |
-| **候选** | **`9710988`** | **11** | **1** | **0** |
+## 4. 结果（三元组匹配与引用链分开）
 
-| 关系 | 基线 h/w/r | 候选 h/w/r |
+| 版本 | 三元组匹配 | 引用链支持 | wrong_relation | refused | 分母 |
+| --- | --- | --- | --- | --- | --- |
+| 基线 `46d12a9` | 5 | 5 | 2 | 5 | 12 |
+| **候选 `9710988`** | **11** | **11** | **1** | **0** | 12 |
+
+`triple_only = 0`：没有「字符串命中但引用不支持」的样本。
+
+分关系表（由 JSONL 自动汇总）：
+
+| 关系 | 基线 hit/wrong/refused | 候选 hit/wrong/refused |
 | --- | --- | --- |
 | 实行主体 | 1/0/1 | 2/0/0 |
 | 领导 | 1/1/0 | 1/1/0 |
 | 依法参与和推动 | 1/0/1 | 2/0/0 |
 | 应当开展 | 1/0/1 | 2/0/0 |
-| 制定主体 | 1/1/0 | 2/0/0 |
-| 制作主体 | 0/0/2 | 2/0/0 |
+| 制定主体 | **0/1/1** | 2/0/0 |
+| 制作主体 | **1/0/1** | 2/0/0 |
 
-基线命中集中在问句里**直接出现实体原词**的被动/多实体变体（Q02/Q04/Q06/Q08/Q12），5 条同义改写全部拒答；候选全部拉回，仅 Q03 失败。
+> 旧表把「制定主体」写成 1/1/0、「制作主体」写成 0/0/2，均与 JSONL 不符；更正依据：基线 Q09 refused、Q10 wrong_relation、Q11 refused、Q12 hit。
+## 5. 引用链核查
 
-## 唯一失败案例（保留）
+每条记录含 `conclude_evidence`（T-ID 列表）与 `citation_chain`（`t_id` / `edge` / `asset_id` / `anchor_id` / `anchor_text`），两个独立判定：`triple_match`（statement 含预期三元组）与 `citation_supports`（引用边集合包含预期边）。
 
-| 项 | 内容 |
-| --- | --- |
-| 题 | Q03「谁统筹规划本辖区内的献血工作？」（领导 / 同义改写） |
-| 预期 / 实得 | 地方各级人民政府 →领导→ 本行政区域内的献血工作 ／ 各级红十字会 →依法参与和推动→ 献血工作 |
-| 实得依据 | 实体仅 `献血工作`；`kg_query {"hops":1,"paths":1}` 只有一条出边 |
-| 判断 | 与 #109 的 Q2 同类：种子只命中宽泛尾节点，`领导` 边以种子为 tail 未进候选，动词线索无从生效。需反向扩展或入边遍历，属算法侧下一轮 |
+候选 Q10 样例：
 
-## 复跑
-
-```bash
-git worktree add <dir> <commit> --detach     # 基线 46d12a9 / 候选 9710988 各一个
-
-D12_SOURCE_COMMIT=<commit> python d12/run.py \
-  --source <checkout> --questions d12/questions.json \
-  --fixtures docs/defense/audit-study/fixtures.json --output <新目录> --label <baseline|candidate>
+```text
+T-80ed0935  现役军人献血的动员和组织办法 -[制定主体]-> 中国人民解放军卫生主管部门
+            asset=AST-2026-a28121  anchor=#s1.p5.c1
+            原句=第六条 现役军人献血的动员和组织办法，由中国人民解放军卫生主管部门制定
 ```
 
-环境：Windows 11 · 仓库 `.venv`（Python 3.12）· `MEDPAL_LLM=offline` · `MEDPAL_DATA_DIR`/`MEDPAL_REPORT_DIR` 指向临时目录。
+本轮三元组匹配的 5 / 11 条**全部**有对应引用边与原句（`triple_only=0`）；失败题的 `citation_chain` 与 `gaps` 均保留在 JSONL。
+## 6. 唯一失败（候选）
 
-## 文件哈希（SHA-256）
+**Q03「谁统筹规划本辖区内的献血工作？」**（领导 / 同义改写）预期 `地方各级人民政府 →领导→ 本行政区域内的献血工作`，实得 `各级红十字会 →依法参与和推动→ 献血工作`。实体仅 `献血工作`，`kg_query {"hops":1,"paths":1}`，引用边是红十字会那条。与 #109 的 Q2 同类：种子命中宽泛尾节点，`领导` 边以种子为 tail 未进候选；需反向扩展或入边遍历，属算法侧下一轮。
+
+## 7. 复跑（v2）
+
+```bash
+# 两个 commit 各建一个 worktree：基线 46d12a9 / 候选 9710988
+D12_SOURCE_COMMIT=<commit> python d12/run.py --source <checkout> \
+  --questions d12/questions.json --fixtures docs/defense/audit-study/fixtures.json \
+  --output <新目录> --label <baseline|candidate>
+```
+
+脚本会打印并写入 `started_at/finished_at`；环境 Windows 11 · 仓库 `.venv`（Python 3.12）· `MEDPAL_LLM=offline`。
+## 8. 文件哈希（SHA-256，完整值见 #114 评论）
 
 | 文件 | 字节 | SHA-256 |
 | --- | --- | --- |
-| `questions.json` | 8,988 | `8a522128230253024c4e3de715a6ff1e33c58c4a40fa7851d12338941b6a9b78` |
-| `docs/defense/audit-study/fixtures.json`（仓库现有，未复制） \| 2,445 \| `d0b83456d8f79b52614bddc205b271cf3dbd2976c33fb42b2183331304a749cf` \|
-| `run.py` | 6,704 | `1d3ff1771aa4fe2c…`（完整值见 #114 评论） |
-| `results/baseline.jsonl` | 19,335 | `4ce33ca3a85fc8c7…` |
-| `results/candidate.jsonl` | 18,553 | `3f00e2fbcb58fead…` |
-
-逐题记录含 request（question/top_k/max_hops）、response（trace_id/statement/refusal/gaps/完整率/sources）、召回锚点与原句、实体抽取、图查询输出、`conclude.evidence`、判定结果。
-
-## #114 验收对照
-
-- [x] 题集、预期与哈希可核对；12 题均有条文号与原句
-- [x] 基线/候选 commit、知识快照、命令清楚；两组逐题结果齐全
-- [x] 汇总可由 JSONL 重算（分母 12），失败与拒答全部保留
-- [x] 不改算法、不改正式 Word/PPT/视频
-- [x] 本 PR 不直接合并
+| `questions.json`（未改动） | 8,988 | `8a522128230253024c4e3de715a6ff1e33c58c4a40fa7851d12338941b6a9b78` |
+| `run.py` | 7,714 | `b09a454a59633730b66d6ee6fe8a61f25df7dc9afa6b4eb12c6d49723c16864e` |
+| `results/baseline.jsonl` | 17,085 | `3e84f58bfe13fb64949004f1d2d1bd80f6478301cd2205772a736786a1302ea3` |
+| `results/candidate.jsonl` | 18,145 | `68cb197ab9c3204a37f6a72b5be5765e561b1f62ae5baead92b34efde7e66d71` |
