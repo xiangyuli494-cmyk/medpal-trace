@@ -82,6 +82,6 @@ D12_SOURCE_COMMIT=<commit> python d12/run.py --source <checkout> \
 | 文件 | 字节 | SHA-256 |
 | --- | --- | --- |
 | `questions.json`（未改动） | 8,988 | `8a522128230253024c4e3de715a6ff1e33c58c4a40fa7851d12338941b6a9b78` |
-| `run.py` | 7,714 | `9db9c4a2a18c8049cd77910835011b01c7876f2091d3ac17cbfadee3d099ded8` |
+| `run.py` | 7,714 | `9bfc324ee227108b24befbc0c38cdab361c37012c058f2a6d6c32568cc12d815` |
 | `results/baseline.jsonl` | 17,085 | `3e84f58bfe13fb64949004f1d2d1bd80f6478301cd2205772a736786a1302ea3` |
 | `results/candidate.jsonl` | 18,145 | `68cb197ab9c3204a37f6a72b5be5765e561b1f62ae5baead92b34efde7e66d71` |
