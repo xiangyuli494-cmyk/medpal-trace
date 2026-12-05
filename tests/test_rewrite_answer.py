@@ -15,6 +15,7 @@ import copy
 import importlib.util
 import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -23,8 +24,6 @@ from medpal_core.assets.card import ingest_file
 from medpal_core.assets.entity import Lexicon
 from medpal_core.ontology import store, version
 from medpal_core.storage.db import connect
-
-from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
