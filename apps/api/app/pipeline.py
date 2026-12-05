@@ -24,11 +24,28 @@ SYSTEM_PROMPT = (
 INTENT_HINTS = (("检查", "exam"), ("检验", "exam"), ("化验", "exam"),
                  ("药", "drug"), ("用药", "drug"), ("科室", "dept"), ("挂哪个科", "dept"))
 
+# 问句里的谓语动词 → 关系名片段。同一节点可能挂着多条边，
+# 光按跳数/分数选会把「领导」答成「参与和推动」，这里用动词线索重排。
+RELATION_CUES = (("领导", "领导"), ("实行", "实行"), ("推动", "参与"), ("参与", "参与"),
+                 ("宣传", "宣传"), ("制定", "制定"), ("制作", "制作"), ("职责", "参与"))
+
+
+def _relation_cue(question: str) -> str:
+    for kw, rel in RELATION_CUES:
+        if kw in (question or ""):
+            return rel
+    return ""
+
 
 def _best_path(paths, question: str) -> dict:
     """按问句意图挑首选路径：问检查就优先给带 exam 节点的路径，而不是分数最高的那条。"""
     if not paths:
         return {}
+    cue = _relation_cue(question)
+    if cue:
+        for p in paths:
+            if any(cue in s["rel"] for s in p.get("steps") or []):
+                return p
     want = None
     for kw, node_type in INTENT_HINTS:
         if kw in (question or ""):
@@ -76,6 +93,9 @@ def answer(conn, question: str, top_k: int = 8, max_hops: int = 2,
 
     hits = retriever.search(question, top_k=top_k)
     entities = lex.extract([question])
+    if not entities:
+        # 词表原词没命中时用二元覆盖兜底，改写问法否则直接掉到「证据不足」
+        entities = lex.candidates(question)
     kg = store.kg_query(conn, entities or [question], max_hops=max_hops, limit=top_k)
 
     steps = []
