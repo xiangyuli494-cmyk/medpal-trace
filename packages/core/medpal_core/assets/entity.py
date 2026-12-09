@@ -60,6 +60,40 @@ class Lexicon:
                     hits.append(name)
         return hits
 
+    def candidates(self, text: str, top: float = 0.45) -> list:
+        """改写问法的实体召回：字面最长匹配只认原词，换一种说法就 0 命中。
+
+        这里用字符二元组覆盖率兜底（与医疗无关，换词表就换行业）：
+        问句对每个标签算 2-gram Dice 系数，达阈值即算候选；再补与首选候选
+        共享二元组且不低 0.15 的邻近标签，避免「献血工作」压过「本行政区域内的献血工作」。
+        """
+        text = text or ""
+        if not text:
+            return []
+
+        def grams(s):
+            return {s[i:i + 2] for i in range(len(s) - 1)} or {s}
+
+        scored = []
+        ask = grams(text)
+        for term in self.terms:
+            g = grams(term)
+            score = 2 * len(ask & g) / (len(ask) + len(g))
+            scored.append((score, term))
+        scored.sort(key=lambda x: (-x[0], x[1]))
+        head = [term for score, term in scored if score >= top]
+        if not head:
+            # 一个标签都够不上阈值时，只接受「沾了点边」的最高分（>=0.15），
+            # 完全不沾边返回空，交给 unanswered，别硬塞种子造成乱答。
+            if not scored or scored[0][0] < 0.15:
+                return []
+            head = [scored[0][1]]
+        linked = set().union(*[grams(t) for t in head])
+        near = [term for score, term in scored
+                if term not in head and grams(term) & linked and score >= 0.15][:2]
+        # 多个标签 normalize 后可能重合（如「反酸」「烧心」），去重后再当种子。
+        return list(dict.fromkeys(self.normalize(t) for t in head + near))
+
     def category(self, name: str) -> str:
         return self.categories.get(name, "unknown")
 
