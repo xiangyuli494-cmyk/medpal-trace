@@ -1,0 +1,40 @@
+{
+  "base_url": "http://127.0.0.1:8123",
+  "concurrency": 50,
+  "requests": 500,
+  "ok": 483,
+  "errors": 17,
+  "wall_s": 32.077,
+  "rps": 15.06,
+  "ask_ms": {
+    "p50": 1672.67,
+    "p95": 7605.17,
+    "p99": 10950.04,
+    "max": 12966.96,
+    "mean": 2502.43
+  },
+  "trace_ms": {
+    "p50": 430.83,
+    "p95": 559.0,
+    "p99": 752.3
+  },
+  "error_samples": [
+    "req7 RuntimeError: ask 500: Internal Server Error",
+    "req18 RuntimeError: ask 500: Internal Server Error",
+    "req24 RuntimeError: ask 500: Internal Server Error",
+    "req103 RuntimeError: ask 500: Internal Server Error",
+    "req196 RuntimeError: ask 500: Internal Server Error"
+  ],
+  "health": {
+    "ok": true,
+    "app_version": "0.1.0",
+    "core_version": "0.1.0",
+    "ontology_version": "v1.0",
+    "assets": 1,
+    "llm": "offline",
+    "llm_ready": false,
+    "llm_model": "",
+    "storage": "sqlite",
+    "time": "2026-12-02T23:06:09"
+  }
+}
